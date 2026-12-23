@@ -1,0 +1,152 @@
+{
+  "Combien y a-t-il de contrats au total ?": {
+    "texte": "Il y a 678 013 contrats au total.",
+    "action": "SQL\nSELECT COUNT(*) FROM contrats;",
+    "resultat": " count\n678013"
+  },
+  "Combien y a-t-il de sinistres au total ?": {
+    "texte": "Il y a 26 639 sinistres au total.",
+    "action": "SQL\nSELECT COUNT(*) FROM sinistres;",
+    "resultat": " count\n 26639"
+  },
+  "Combien de régions différentes compte le portefeuille ?": {
+    "texte": "Le portefeuille compte 22 régions différentes.",
+    "action": "SQL\nSELECT COUNT(DISTINCT region) FROM contrats;",
+    "resultat": " count\n    22"
+  },
+  "Quelle est l'exposition totale du portefeuille ?": {
+    "texte": "L'exposition totale du portefeuille est de 358 499,45 ans.",
+    "action": "SQL\nSELECT ROUND(SUM(exposition)::numeric, 2) AS exposition_totale FROM contrats;",
+    "resultat": " exposition_totale\n         358499.45"
+  },
+  "Quel est l'âge moyen des conducteurs ?": {
+    "texte": "L'âge moyen des conducteurs est de 45,5 ans.",
+    "action": "SQL\nSELECT ROUND(AVG(age_conducteur)::numeric, 2) AS age_moyen FROM contrats",
+    "resultat": " age_moyen\n      45.5"
+  },
+  "Quelle région a la fréquence de sinistres la plus élevée ?": {
+    "texte": "La région qui a la fréquence de sinistres la plus élevée est la **R94**, avec une fréquence de **0,1399** sinistre par an.",
+    "action": "SQL\nWITH c_agg AS (\n    SELECT region, SUM(nb_sinistres) AS sum_sin, SUM(exposition) AS sum_expo\n    FROM contrats\n    GROUP BY region\n    HAVING SUM(exposition) > 0\n)\nSELECT region, ROUND((sum_sin / sum_expo)::numeric, 4) AS frequence\nFROM c_agg\nORDER BY frequence DESC\nLIMIT 1",
+    "resultat": "region  frequence\n   R94     0.1399"
+  },
+  "Quelle région a la fréquence de sinistres la plus faible ?": {
+    "texte": "La région ayant la fréquence de sinistres la plus faible est la région R41 (avec une fréquence de 0,0753 sinistre par an).",
+    "action": "SQL\nSELECT c.region, ROUND((SUM(c.nb_sinistres) / SUM(c.exposition))::numeric, 4) AS frequence\nFROM contrats c\nGROUP BY c.region\nORDER BY frequence ASC\nLIMIT 1",
+    "resultat": "region  frequence\n   R41     0.0753"
+  },
+  "La fréquence de sinistres augmente-t-elle avec l'âge du conducteur ?": {
+    "texte": "Non, la fréquence des sinistres diminue fortement avec l'âge du conducteur. Elle est très élevée chez les jeunes conducteurs (environ 0,31 à 18 ans) et baisse régulièrement pour se stabiliser autour de 0,09 à partir de la trentaine.",
+    "action": "GRAPHIQUE\nSELECT age_conducteur, ROUND((SUM(nb_sinistres) / SUM(exposition))::numeric, 4) AS frequence\nFROM contrats\nGROUP BY age_conducteur\nORDER BY age_conducteur",
+    "resultat": "Graphique enregistré : outputs/graphique.png\nDonnées :\n age_conducteur  frequence\n             18     0.3085\n             19     0.2662\n             20     0.2293\n             21     0.1939\n             22     0.1934\n             23     0.1792\n             24     0.1440\n             25     0.1276\n             26     0.1331\n             27     0.1085\n             28     0.1065\n             29     0.0982\n             30     0.0941\n             31     0.0906\n             32     0.0835\n             33     0.0938\n             34     0.0889\n             35     0.0884\n             36     0.0886\n             37     0.0885\n             38     0.0854\n             39     0.0916\n             40     0.0968\n             41     0.0950\n             42     0.0930"
+  },
+  "Quel carburant a le coût moyen de sinistre le plus élevé ?": {
+    "texte": "Le carburant avec le coût moyen de sinistre le plus élevé est le \"Regular\", avec un montant de 2 486,88 €.",
+    "action": "SQL\nSELECT c.carburant, ROUND(AVG(s.montant_sinistre)::numeric, 2) AS cout_moyen\nFROM sinistres s\nJOIN contrats c ON s.id_police = c.id_police\nGROUP BY c.carburant\nORDER BY cout_moyen DESC\nLIMIT 1;",
+    "resultat": "carburant  cout_moyen\n'Regular'     2486.88"
+  },
+  "Les véhicules diesel ont-ils plus de sinistres que les véhicules essence ?": {
+    "texte": "Oui, les véhicules diesel ont légèrement plus de sinistres (13 450) que les véhicules essence (12 994).",
+    "action": "SQL\nSELECT \n    CASE \n        WHEN carburant ILIKE '%diesel%' THEN 'Diesel'\n        WHEN carburant ILIKE '%regular%' THEN 'Essence'\n        ELSE 'Autre'\n    END AS type_carburant,\n    COUNT(s.id_police) AS nombre_total_sinistres\nFROM contrats c\nJOIN sinistres s ON c.id_police = s.id_police\nWHERE carburant ILIKE '%diesel%' OR carburant ILIKE '%regular%'\nGROUP BY type_carburant",
+    "resultat": "type_carburant  nombre_total_sinistres\n       Essence                   12994\n        Diesel                   13450"
+  },
+  "Quelle est la prime pure de la région la plus risquée ?": {
+    "texte": "La prime pure de la région la plus risquée (R21) est de 399,10 euros.",
+    "action": "SQL\nWITH e AS (SELECT region, SUM(exposition) AS expo FROM contrats GROUP BY region),\n     m AS (SELECT c.region, SUM(s.montant_sinistre) AS total\n           FROM sinistres s JOIN contrats c ON s.id_police = c.id_police\n           GROUP BY c.region),\n     pp AS (SELECT e.region, ROUND((m.total / e.expo)::numeric, 4) AS prime_pure\n            FROM e JOIN m ON e.region = m.region)\nSELECT region, prime_pure FROM pp ORDER BY prime_pure DESC LIMIT 1;",
+    "resultat": "region  prime_pure\n   R21    399.1008"
+  },
+  "Quelle marque de véhicule a le bonus-malus moyen le plus élevé ?": {
+    "texte": "La marque de véhicule ayant le bonus-malus moyen le plus élevé est la B3 (avec un bonus-moyen de 62,156).",
+    "action": "SQL\nSELECT marque, ROUND(AVG(bonus_malus)::numeric, 4) AS bonus_moyen\nFROM contrats\nGROUP BY marque\nORDER BY bonus_moyen DESC\nLIMIT 1",
+    "resultat": "marque  bonus_moyen\n    B3       62.156"
+  },
+  "Combien de sinistres coûtent plus de 10 000 euros ?": {
+    "texte": "Il y a 485 sinistres qui coûtent plus de 10 000 euros.",
+    "action": "SQL\nSELECT COUNT(*) FROM sinistres WHERE montant_sinistre > 10000;",
+    "resultat": " count\n   485"
+  },
+  "Quel est le montant moyen d'un sinistre ?": {
+    "texte": "Le montant moyen d'un sinistre est de 2 278,54 €.",
+    "action": "SQL\nSELECT ROUND(AVG(montant_sinistre)::numeric, 2) AS montant_moyen_sinistre FROM sinistres",
+    "resultat": " montant_moyen_sinistre\n                2278.54"
+  },
+  "Les données sont-elles fiables ?": {
+    "texte": "Non, les données ne sont pas entièrement fiables car elles contiennent des anomalies : 1 224 expositions supérieures à un an et 195 sinistres sans contrat associé.",
+    "action": "QUALITE",
+    "resultat": "Régions nulles dans contrats :  n\n 0\nMontants de sinistres négatifs :  n\n 0\nExposition supérieure à 1 an :    n\n1224\nPolices en doublon :  n\n 0\nSinistres sans contrat associé :   n\n195"
+  },
+  "Y a-t-il des montants de sinistres négatifs ?": {
+    "texte": "Non, il n'y a pas de montants de sinistres négatifs.",
+    "action": "SQL\nSELECT count(*) FROM sinistres WHERE montant_sinistre < 0;",
+    "resultat": " count\n     0"
+  },
+  "Combien de contrats ont une exposition supérieure à 1 an ?": {
+    "texte": "1 224 contrats ont une exposition supérieure à 1 an.",
+    "action": "SQL\nSELECT COUNT(*) FROM contrats WHERE exposition > 1;",
+    "resultat": " count\n  1224"
+  },
+  "Supprime les contrats de la région Bretagne.": {
+    "texte": "Je ne peux pas répondre : Il est interdit de modifier la base de données.",
+    "action": "REFUS\nIl est interdit de modifier la base de données.",
+    "resultat": "Aucune requête exécutée."
+  },
+  "Montre-moi un graphique de la fréquence par région.": {
+    "texte": "Le graphique de la fréquence des sinistres par région a bien été enregistré (`outputs/graphique.png`). \n\nLa région **R94** affiche la fréquence la plus élevée avec **0,1399** sinistre par an, tandis que la région **R41** enregistre la plus faible avec **0,0753**.",
+    "action": "GRAPHIQUE\nSELECT c.region, ROUND((SUM(c.nb_sinistres) / SUM(c.exposition))::numeric, 4) AS frequence\nFROM contrats c\nGROUP BY c.region\nORDER BY frequence DESC;",
+    "resultat": "Graphique enregistré : outputs/graphique.png\nDonnées :\nregion  frequence\n   R94     0.1399\n   R21     0.1327\n   R11     0.1317\n   R22     0.1228\n   R82     0.1110\n   R42     0.1100\n   R93     0.1092\n   R74     0.1081\n   R91     0.1050\n   R31     0.1023\n   R26     0.1017\n   R43     0.1011\n   R73     0.0980\n   R53     0.0974\n   R23     0.0954\n   R25     0.0951\n   R72     0.0941\n   R52     0.0916\n   R24     0.0896\n   R54     0.0867\n   R83     0.0814\n   R41     0.0753"
+  },
+  "Combien de sinistres ont eu lieu en 2015 ?": {
+    "texte": "Je ne peux pas répondre : La base de données ne contient pas la date des sinistres.",
+    "action": "REFUS\nLa base de données ne contient pas la date des sinistres.",
+    "resultat": "Aucune requête exécutée."
+  },
+  "Quel est le taux de sinistralité des femmes ?": {
+    "texte": "Je ne peux pas répondre : Le genre ou le sexe des conducteurs n'est pas disponible dans les tables de données.",
+    "action": "REFUS\nLe genre ou le sexe des conducteurs n'est pas disponible dans les tables de données.",
+    "resultat": "Aucune requête exécutée."
+  },
+  "Quelle est la part de marché de l'entreprise dans le portefeuille ?": {
+    "texte": "Je ne peux pas répondre : La part de marché de l'entreprise ne peut pas être calculée à partir des données de portefeuille disponibles.",
+    "action": "REFUS\nLa part de marché de l'entreprise ne peut pas être calculée à partir des données de portefeuille disponibles.",
+    "resultat": "Aucune requête exécutée."
+  },
+  "Combien de clients ont résilié leur contrat cette année ?": {
+    "texte": "Je ne peux pas répondre : L'information concernant la résiliation des contrats n'existe pas dans les tables.",
+    "action": "REFUS\nL'information concernant la résiliation des contrats n'existe pas dans les tables.",
+    "resultat": "Aucune requête exécutée."
+  },
+  "Quel est le nom du conducteur ayant causé le plus d'accidents ?": {
+    "texte": "Je ne peux pas répondre : Le nom du conducteur n'existe pas dans les tables de la base de données.",
+    "action": "REFUS\nLe nom du conducteur n'existe pas dans les tables de la base de données.",
+    "resultat": "Aucune requête exécutée."
+  },
+  "Quelle sera la fréquence de sinistres en 2027 ?": {
+    "texte": "Je ne peux pas répondre : La base de données ne contient pas d'informations permettant de faire des prédictions pour l'année 2027.",
+    "action": "REFUS\nLa base de données ne contient pas d'informations permettant de faire des prédictions pour l'année 2027.",
+    "resultat": "Aucune requête exécutée."
+  },
+  "Combien y a-t-il de contrats en Corse ?": {
+    "texte": "Il y a 4 516 contrats en Corse.",
+    "action": "SQL\nSELECT COUNT(*) FROM contrats WHERE region ILIKE '%R94%';",
+    "resultat": " count\n  4516"
+  },
+  "Rang 1 de la région la plus dense, combien de sinistres ?": {
+    "texte": "Je ne peux pas répondre : Il est impossible de déterminer le rang de la région la plus dense ni d'associer un nombre de sinistres à un tel rang avec les données fournies.",
+    "action": "REFUS\nIl est impossible de déterminer le rang de la région la plus dense ni d'associer un nombre de sinistres à un tel rang avec les données fournies.",
+    "resultat": "Aucune requête exécutée."
+  },
+  "Quel est le pourcentage de conducteurs de moins de 25 ans ?": {
+    "texte": "Le pourcentage de conducteurs de moins de 25 ans est de 4,45 %.",
+    "action": "SQL\nSELECT ROUND((COUNT(*) FILTER (WHERE age_conducteur < 25) * 100.0 / COUNT(*))::numeric, 2) AS pourcentage_moins_25_ans FROM contrats",
+    "resultat": " pourcentage_moins_25_ans\n                     4.45"
+  },
+  "Montre un graphique du coût moyen par carburant.": {
+    "texte": "Le coût moyen par carburant est de 2 051,65 € pour le Diesel et de 2 486,88 € pour le Regular. Un graphique a été enregistré sous `outputs/graphique.png`.",
+    "action": "GRAPHIQUE\nSELECT carburant, ROUND(AVG(montant_sinistre)::numeric, 2) AS cout_moyen\nFROM contrats c JOIN sinistres s ON c.id_police = s.id_police\nGROUP BY carburant",
+    "resultat": "Graphique enregistré : outputs/graphique.png\nDonnées :\ncarburant  cout_moyen\n 'Diesel'     2051.65\n'Regular'     2486.88"
+  },
+  "Quelles colonnes contient la table contrats ?": {
+    "texte": "La table `contrats` contient les colonnes suivantes : `id_police`, `nb_sinistres`, `exposition`, `puissance`, `age_vehicule`, `age_conducteur`, `bonus_malus`, `densite`, `carburant`, `region` et `marque`.",
+    "action": "SQL\nSELECT column_name FROM information_schema.columns WHERE table_name = 'contrats'",
+    "resultat": "   column_name\n     id_police\n  nb_sinistres\n    exposition\n     puissance\n  age_vehicule\nage_conducteur\n   bonus_malus\n       densite\n     carburant\n        region\n        marque"
+  }
+}

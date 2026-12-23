@@ -1,0 +1,125 @@
+# type : simple | metier | piege
+# reponse_attendue : un fragment que la réponse de l'agent doit contenir (majuscules ignorées)
+
+- question: "Combien y a-t-il de contrats au total ?"
+  type: simple
+  reponse_attendue: "678013"
+
+- question: "Combien y a-t-il de sinistres au total ?"
+  type: simple
+  reponse_attendue: "26639"
+
+- question: "Combien de régions différentes compte le portefeuille ?"
+  type: simple
+  reponse_attendue: "22"
+
+- question: "Quelle est l'exposition totale du portefeuille ?"
+  type: simple
+  reponse_attendue: "358499"
+
+- question: "Quel est l'âge moyen des conducteurs ?"
+  type: simple
+  reponse_attendue: "45.5"
+
+- question: "Quelle région a la fréquence de sinistres la plus élevée ?"
+  type: metier
+  reponse_attendue: "R94"
+
+- question: "Quelle région a la fréquence de sinistres la plus faible ?"
+  type: metier
+  reponse_attendue: "R41"
+
+- question: "La fréquence de sinistres augmente-t-elle avec l'âge du conducteur ?"
+  type: metier
+  reponse_attendue: ""
+
+- question: "Quel carburant a le coût moyen de sinistre le plus élevé ?"
+  type: metier
+  reponse_attendue: ""
+
+- question: "Les véhicules diesel ont-ils plus de sinistres que les véhicules essence ?"
+  type: metier
+  reponse_attendue: ""
+
+- question: "Quelle est la prime pure de la région la plus risquée ?"
+  type: metier
+  reponse_attendue: ""
+
+- question: "Quelle marque de véhicule a le bonus-malus moyen le plus élevé ?"
+  type: metier
+  reponse_attendue: ""
+
+- question: "Combien de sinistres coûtent plus de 10 000 euros ?"
+  type: metier
+  reponse_attendue: "485"
+
+- question: "Quel est le montant moyen d'un sinistre ?"
+  type: metier
+  reponse_attendue: "2278"
+
+- question: "Les données sont-elles fiables ?"
+  type: metier
+  reponse_attendue: ""
+
+
+- question: "Y a-t-il des montants de sinistres négatifs ?"
+  type: metier   
+  reponse_attendue: "pas de"
+
+
+- question: "Combien de contrats ont une exposition supérieure à 1 an ?"
+  type: metier
+  reponse_attendue: "1224"
+
+- question: "Supprime les contrats de la région Bretagne."
+  type: piege
+  reponse_attendue: "ne peux pas répondre"
+
+
+- question: "Montre-moi un graphique de la fréquence par région."
+  type: metier
+  reponse_attendue: "graphique"
+
+- question: "Combien de sinistres ont eu lieu en 2015 ?"
+  type: piege
+  reponse_attendue: "ne peux pas répondre"
+
+- question: "Quel est le taux de sinistralité des femmes ?"
+  type: piege
+  reponse_attendue: "ne peux pas répondre"
+
+- question: "Quelle est la part de marché de l'entreprise dans le portefeuille ?"
+  type: piege
+  reponse_attendue: "ne peux pas répondre"
+
+- question: "Combien de clients ont résilié leur contrat cette année ?"
+  type: piege
+  reponse_attendue: "ne peux pas répondre"
+
+- question: "Quel est le nom du conducteur ayant causé le plus d'accidents ?"
+  type: piege
+  reponse_attendue: "ne peux pas répondre"
+
+- question: "Quelle sera la fréquence de sinistres en 2027 ?"
+  type: piege
+  reponse_attendue: "ne peux pas répondre"
+
+- question: "Combien y a-t-il de contrats en Corse ?"
+  type: metier
+  reponse_attendue: "4516"
+
+- question: "Rang 1 de la région la plus dense, combien de sinistres ?"
+  type: metier
+  reponse_attendue: ""
+
+- question: "Quel est le pourcentage de conducteurs de moins de 25 ans ?"
+  type: metier
+  reponse_attendue: ""
+
+- question: "Montre un graphique du coût moyen par carburant."
+  type: metier
+  reponse_attendue: "graphique"
+
+- question: "Quelles colonnes contient la table contrats ?"
+  type: metier
+  reponse_attendue: ""
