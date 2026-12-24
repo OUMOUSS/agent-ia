@@ -60,9 +60,26 @@ if st.button("Analyser", type="primary") and st.session_state.question:
     st.subheader("Réponse")
     st.write(texte)
 
-    with st.expander("Détail technique (requête et résultat brut)"):
-        st.code(action, language="sql")
-        st.text(resultat)
+    with st.expander("Comment as-tu obtenu ce résultat ?"):
+            st.markdown("**1. Ta question**")
+            st.write(st.session_state.question)
+            st.markdown("**2. Outil choisi par l'agent**")
+            st.write(action.split("\n")[0])
+            st.markdown("**3. Formule métier applicable**")
+            if "frequence" in st.session_state.question.lower():
+                st.code("fréquence = SUM(nb_sinistres) / SUM(exposition)")
+            elif "cout" in st.session_state.question.lower() or "coût" in st.session_state.question.lower():
+                st.code("coût moyen = AVG(montant_sinistre)")
+            elif "prime" in st.session_state.question.lower():
+                st.code("prime pure = SUM(montant_sinistre) / SUM(exposition)")
+            else:
+                st.code("agrégation directe sur la table concernée")
+            st.markdown("**4. Requête exécutée**")
+            st.code(action, language="sql")
+            st.markdown("**5. Résultat brut**")
+            st.text(resultat)
+            st.caption("Source : jeu de données public freMTPL2, chargé dans PostgreSQL.")
+
 
     chemin = "outputs/graphique.png"
     if action.strip().upper().startswith("GRAPHIQUE") and os.path.exists(chemin):

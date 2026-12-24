@@ -82,11 +82,18 @@ uv sync
 
 L'outil run_sql n'accepte que les requêtes commençant par SELECT ou WITH, interdit les mots-clés d'écriture (DROP, DELETE, UPDATE…) et limite les résultats à 50 lignes. L'agent ne peut pas modifier la base.
 
+L'agent se connecte à PostgreSQL avec un compte dédié dont les droits sont
+limités à la lecture. La vérification par mots-clés reste une première barrière,
+à compléter par un parseur SQL (SQLGlot) pour une protection complète.
+
+
 ## Structure
 agent/ prompt, agent, outils SQL / qualité / graphique ingestion/ téléchargement et chargement des données evals/ 30 questions de test + script d'évaluation app/ interface Streamlit
 
+
 ## Données
 
-[freMTPL2](https://www.openml.org/d/41214), portefeuille d'assurance auto anonymisé, distribué par OpenML. Il s'agit de données publiques.
+freMTPL2, jeu de données **public et anonymisé** distribué par [OpenML](https://www.openml.org/d/41214). Il ne s'agit pas des données d'un assureur identifié : les 678 013 contrats sont une simulation mise à disposition pour la recherche et l'analyse actuarielle.
+
 FIN
 

@@ -1,8 +1,10 @@
 import os
+import time
 
 from dotenv import load_dotenv
 from google import genai
 
+from agent.audit import journaliser
 from agent.prompt import PROMPT_SYSTEME
 from agent.tools import run_sql
 from agent.tools_plot import creer_graphique
@@ -44,10 +46,12 @@ L'exposition est en années, les montants et la prime pure en euros.
 La fréquence est un nombre de sinistres par année d'assurance.""")
 
 def poser_question(question: str, essais: int = 3) -> tuple:
+    debut = time.time()
     action = nettoyer(appeler_llm(f"{PROMPT_SYSTEME}\n\nQuestion : {question}"))
     outil, contenu = separer(action)
 
-    if outil == "REFUS":      # on s'arrête ici, sans toucher à la base
+    if outil == "REFUS":
+        journaliser(question, "REFUS", "", contenu, time.time() - debut)
         return f"Je ne peux pas répondre : {contenu}", action, "Aucune requête exécutée."
 
     resultat = executer(outil, contenu)
@@ -63,15 +67,5 @@ Renvoie uniquement la requête SQL corrigée."""))
         action = f"{outil}\n{contenu}"
         resultat = executer(outil, contenu)
 
+    journaliser(question, outil, contenu, resultat, time.time() - debut)
     return rediger(question, action, resultat), action, resultat
-
-
-if __name__ == "__main__":
-    while True:
-        question = input("\nVotre question (ou 'quitter') : ")
-        if question.lower() in ("quitter", "exit", "q"):
-            break
-        texte, action, resultat = poser_question(question)
-        print(f"\nAction du modèle :\n{action}")
-        print(f"\nRésultat brut :\n{resultat}")
-        print(f"\nRéponse : {texte}")
