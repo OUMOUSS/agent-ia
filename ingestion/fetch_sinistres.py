@@ -1,5 +1,5 @@
 import os
-import pandas as pd
+
 from dotenv import load_dotenv
 from sklearn.datasets import fetch_openml
 from sqlalchemy import create_engine

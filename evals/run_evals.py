@@ -1,4 +1,9 @@
-import sys, os, time, json, yaml
+import json
+import os
+import sys
+import time
+
+import yaml
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from agent.agent import poser_question

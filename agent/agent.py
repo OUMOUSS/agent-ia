@@ -1,10 +1,12 @@
 import os
+
 from dotenv import load_dotenv
 from google import genai
+
 from agent.prompt import PROMPT_SYSTEME
 from agent.tools import run_sql
-from agent.tools_quality import check_data_quality
 from agent.tools_plot import creer_graphique
+from agent.tools_quality import check_data_quality
 
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))

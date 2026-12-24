@@ -1,10 +1,14 @@
 import os
+
 import matplotlib
+
 matplotlib.use("Agg")              # dessine dans un fichier, sans fenêtre
 import matplotlib.pyplot as plt
 import pandas as pd
 from sqlalchemy import text
+
 from agent.tools import engine, run_sql
+
 
 def creer_graphique(requete: str, titre: str = "Graphique", nom_fichier: str = "graphique.png") -> str:
     """Crée un graphique à partir des deux premières colonnes d'une requête SQL."""
